@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Expense Tracker</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Python Expense Tracker</h1>
+    <p class="subtitle">Manage your daily expenses easily</p>
+
+    <div class="total-box">
+        <h3>Total Expenses</h3>
+        <h2>₹{{ "%.2f"|format(total) }}</h2>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="form-box">
+
+        {% if edit_expense %}
+            <h2>Edit Expense</h2>
+            <form action="{{ url_for('edit', expense_id=edit_expense.id) }}"
+                  method="POST">
+        {% else %}
+            <h2>Add New Expense</h2>
+            <form action="{{ url_for('add') }}" method="POST">
+        {% endif %}
+
+            <label>Expense Name</label>
+            <input type="text" name="title"
+                   placeholder="Enter expense name"
+                   maxlength="100"
+                   value="{{ edit_expense.title if edit_expense else '' }}"
+                   required>
+
+            <label>Amount (₹)</label>
+            <input type="number" name="amount"
+                   placeholder="Enter amount"
+                   step="0.01" min="0.01"
+                   value="{{ edit_expense.amount if edit_expense else '' }}"
+                   required>
+
+            <label>Category</label>
+            <select name="category" required>
+                {% for category in ["Food", "Travel", "Shopping",
+                                    "Education", "Bills", "Other"] %}
+                    <option value="{{ category }}"
+                        {% if edit_expense and edit_expense.category == category %}
+                            selected
+                        {% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Date</label>
+            <input type="date" name="expense_date"
+                   value="{{ edit_expense.expense_date if edit_expense else '' }}"
+                   required>
+
+            <button type="submit">
+                {{ "Update Expense" if edit_expense else "Add Expense" }}
+            </button>
+
+            {% if edit_expense %}
+                <a class="cancel" href="{{ url_for('index') }}">Cancel</a>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <h2>Expense History</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.title }}</td>
+                    <td>₹{{ "%.2f"|format(expense.amount) }}</td>
+                    <td>{{ expense.category }}</td>
+                    <td>{{ expense.expense_date }}</td>
+                    <td>
+                        <a class="edit"
+                           href="{{ url_for('edit', expense_id=expense.id) }}">
+                            Edit
+                        </a>
+
+                        <form class="delete-form"
+                              action="{{ url_for('delete', expense_id=expense.id) }}"
+                              method="POST">
+                            <button class="delete" type="submit">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No expenses added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
