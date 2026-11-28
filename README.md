@@ -17,6 +17,15 @@ calculate their total spending.
 - CSS
 - Pytest
 
+## Architecture
+
+- `app.py` provides the Flask routes, validates submitted expense data, and renders the pages.
+- `database.py` provides the SQLite operations used by the routes.
+- `templates/index.html` renders the expense list and forms; `static/style.css` styles the page.
+- `instance/expenses.db` stores expenses. The database and `expenses` table are initialized when the app starts.
+
+The browser sends requests to Flask. Flask validates form input and calls the database functions; those functions read or update SQLite, and Flask then renders the updated page or redirects back to the expense list. Application events and unexpected errors are written to `app.log`.
+
 ## Features
 
 1. Add expenses
@@ -46,24 +55,31 @@ Python_Capstone_Expense_Tracker/
 
 ## Installation
 
-1. Clone the repository.
+1. Clone the repository and open its directory.
 
-2. Create a virtual environment.
+   ```powershell
+   git clone https://github.com/shreyasdudhyagol2006/Python-Capstone-Expense-Tracker.git
+   cd Python-Capstone-Expense-Tracker
+   ```
 
+2. Create and activate a virtual environment.
+
+   ```powershell
    python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
 
-3. Activate the environment.
+3. Install dependencies.
 
-   Windows:
-   .venv\Scripts\activate
-
-4. Install dependencies.
-
-   pip install -r requirements.txt
+   ```powershell
+   python -m pip install -r requirements.txt
+   ```
 
 ## Run the Application
 
+```powershell
 python app.py
+```
 
 Open your browser:
 
@@ -73,11 +89,9 @@ http://127.0.0.1:5000/
 
 Install pytest:
 
-pip install pytest
-
-Execute:
-
+```powershell
 python -m pytest -v
+```
 
 ## Database Schema
 
