@@ -1,114 +1,85 @@
-# Python Expense Tracker
+# SpendWise PRO – Expense Tracker
 
-## Project Description
+SpendWise PRO is a Flask and SQLite expense tracker with a responsive dashboard.
 
-Python Expense Tracker is a web-based application
-developed using Python, Flask, SQLite, HTML and CSS.
-
-It helps users manage their daily expenses and
-calculate their total spending.
-
-## Technologies Used
-
-- Python
-- Flask
-- SQLite
-- HTML
-- CSS
-- Pytest
+## Features
+- Add, edit and delete expenses
+- Dashboard totals, current-month total, transaction count and average
+- Category spending chart
+- Search transactions by name
+- Filter by category and sort by date or amount
+- Export transactions to CSV
+- Monthly budget planner saved in the browser
+- Dark and light themes
+- SQLite database storage
 
 ## Architecture
 
-- `app.py` provides the Flask routes, validates submitted expense data, and renders the pages.
-- `database.py` provides the SQLite operations used by the routes.
-- `templates/index.html` renders the expense list and forms; `static/style.css` styles the page.
-- `instance/expenses.db` stores expenses. The database and `expenses` table are initialized when the app starts.
+- `app.py` handles Flask routes, validates submitted expenses, calculates dashboard summaries, and generates CSV exports.
+- `database.py` contains the SQLite queries and writes used by the app.
+- `templates/index.html` renders the dashboard and forms; `static/style.css` provides responsive styling.
+- The browser sends expense requests to Flask, which validates the input and uses `database.py` to read or update `instance/expenses.db`. The resulting records and summaries are rendered back into the dashboard.
+- The monthly budget and theme preference are stored in the browser's local storage.
 
-The browser sends requests to Flask. Flask validates form input and calls the database functions; those functions read or update SQLite, and Flask then renders the updated page or redirects back to the expense list. Application events and unexpected errors are written to `app.log`.
+## Project structure
+```text
+SpendWise_PRO/
+├── app.py
+├── database.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── instance/              # created automatically; database is stored here
+├── static/
+│   └── style.css
+├── templates/
+│   └── index.html
+└── tests/
+    └── test_app.py
+```
 
-## Features
-
-1. Add expenses
-2. View expenses
-3. Edit expenses
-4. Delete expenses
-5. Calculate total expenses
-6. Store expenses in SQLite database
-7. Input validation
-8. Exception handling
-9. Logging
-
-## Project Structure
-
-Python_Capstone_Expense_Tracker/
-- app.py
-- database.py
-- requirements.txt
-- README.md
-- .gitignore
-- static/
-  - style.css
-- templates/
-  - index.html
-- tests/
-  - test_app.py
-
-## Installation
-
-1. Clone the repository and open its directory.
-
-   ```powershell
-   git clone https://github.com/shreyasdudhyagol2006/Python-Capstone-Expense-Tracker.git
-   cd Python-Capstone-Expense-Tracker
-   ```
-
-2. Create and activate a virtual environment.
-
+## Run locally (Windows / VS Code)
+1. Open this project folder in VS Code.
+2. Create and activate a virtual environment:
    ```powershell
    python -m venv .venv
-   .venv\Scripts\Activate.ps1
+   .\.venv\Scripts\Activate.ps1
    ```
-
-3. Install dependencies.
-
+3. Install packages:
    ```powershell
    python -m pip install -r requirements.txt
    ```
+4. Start the app:
+   ```powershell
+   python app.py
+   ```
+5. Open http://127.0.0.1:5000 in your browser.
 
-## Run the Application
-
-```powershell
-python app.py
-```
-
-Open your browser:
-
-http://127.0.0.1:5000/
-
-## Run Tests
-
-Install pytest:
-
+## Run tests
 ```powershell
 python -m pytest -v
 ```
 
-## Database Schema
+## Deployment
+For a production deployment, configure a strong `SECRET_KEY` environment variable and use:
+```bash
+gunicorn app:app
+```
+Do not commit `.env`, the virtual environment, logs, or the local SQLite database.
 
-Database: SQLite
+## Database schema
 
-Table: expenses
+The app creates the SQLite database and `expenses` table automatically:
 
 | Column | Type |
 |---|---|
-| id | INTEGER PRIMARY KEY |
-| title | TEXT |
-| amount | REAL |
-| category | TEXT |
-| expense_date | TEXT |
+| `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` |
+| `title` | `TEXT NOT NULL` |
+| `amount` | `REAL NOT NULL` |
+| `category` | `TEXT NOT NULL` |
+| `expense_date` | `TEXT NOT NULL` |
 
-The database is created automatically.
-
-## Author
-
-Python Capstone Project
+## Notes
+- The database file is created automatically at `instance/expenses.db`.
+- The monthly budget and theme preference are stored in the browser's local storage, not in SQLite.
+- Chart.js and Google Fonts are loaded from external CDNs, so those visual elements need an internet connection.
